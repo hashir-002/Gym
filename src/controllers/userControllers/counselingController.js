@@ -4,6 +4,11 @@ import Message from '../../models/Message.js';
 import { notifyConversation, saveMessage } from '../../realtime/events.js';
 import User from '../../models/User.js';
 
+export async function getExperts(req, res) {
+  const experts = await User.find({ role: 'expert' }).select('_id name role image_url').lean();
+  return res.json(experts);
+}
+
 export async function requestConversation(req, res) {
   const { expert_id, message } = req.body || {};
   if (!mongoose.isObjectIdOrHexString(expert_id) || typeof message !== 'string' || !message.trim()) {

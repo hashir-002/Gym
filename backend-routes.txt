@@ -33,6 +33,7 @@ PATCH   /user/update-nutrition-log/:id      id=log ID | Any of log_date, actual_
 DELETE  /user/delete-nutrition-log/:id      id=log ID
 
 POST    /user/request-conversation          expert_id, message
+GET     /user/get-experts                   -
 GET     /user/get-conversations             -
 GET     /user/get-messages/:id              id=conversation ID
 POST    /user/send-message/:id              id=conversation ID | message
