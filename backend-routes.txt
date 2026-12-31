@@ -1,0 +1,54 @@
+METHOD  ROUTE                               INPUTS
+
+POST    /register-user                      name, email, password
+POST    /register-expert                    name, email, password
+POST    /register-admin                     Header X-Admin-Key | name, email, password
+POST    /login                              email, password
+PATCH   /reset-password/:id                 id=account ID | Header X-Admin-Key for admins | password
+
+USER | Authorization: Bearer <token>
+
+GET     /user/get-profile                   -
+PATCH   /user/update-profile                Any of name, email, password, age, gender, height, weight, goal, targetWeight, image_url
+GET     /user/get-overview                  -
+
+POST    /user/create-workout-days           name, weekday
+GET     /user/get-workout-days              -
+PATCH   /user/update-workout-day/:id        id=workout day ID | Any of name, weekday
+DELETE  /user/delete-workout-day/:id        id=workout day ID
+
+GET     /user/get-workout-exercises         -
+POST    /user/create-workout-exercise       wourkoutDay_id, workout_date, exercise_id, target_set, target_reps, target_weight
+PATCH   /user/update-exercise/:id           id=workout exercise ID | Any of wourkoutDay_id, workout_date, exercise_id, target_set, target_reps, target_weight, actual_sets, actual_reps, actual_weight
+DELETE  /user/delete-exercise/:id           id=workout exercise ID
+
+GET     /user/get-nutritional-targets       -
+POST    /user/set-nutritional-targets       target_calories, protein, carbs, fats
+PATCH   /user/update-nutritional-target/:id id=nutrition target ID | Any of target_calories, protein, carbs, fats
+DELETE  /user/delete-nutritional-target/:id id=nutrition target ID
+
+GET     /user/get-nutrition-daily-logs      -
+POST    /user/create-nutritional-log        log_date, actual_calories, actual_protein, actual_carbs, actual_fats
+PATCH   /user/update-nutrition-log/:id      id=log ID | Any of log_date, actual_calories, actual_protein, actual_carbs, actual_fats
+DELETE  /user/delete-nutrition-log/:id      id=log ID
+
+POST    /user/request-conversation          expert_id, message
+GET     /user/get-conversations             -
+GET     /user/get-messages/:id              id=conversation ID
+POST    /user/send-message/:id              id=conversation ID | message
+
+EXPERT | Authorization: Bearer <expert token>
+
+GET     /expert/get-conversations           -
+PATCH   /expert/approve-requests/:id        id=conversation ID
+GET     /expert/get-messages/:id            id=conversation ID
+POST    /expert/send-message/:id            id=conversation ID | message
+
+ADMIN | Authorization: Bearer <admin token>
+
+GET     /admin/get-users                    -
+GET     /admin/get-subscriptions            -
+PATCH   /admin/approve-subscription/:id     id=subscription ID
+GET     /admin/get-recommenders             -
+PATCH   /admin/pay-recommender/:id          id=recommender ID
+PATCH   /admin/approve-recommender/:id      id=recommender ID

@@ -1,0 +1,94 @@
+mongodb schema for gyms
+
+
+rules:
+1. every schema has a default _id field. 
+2. any attribute with value as name of other attribute and id implies it is a ref object id like foreign key. example: attribute1 : schema2.id implies attribute 1 is foreign key to schema2's _id field
+3. every schema shall have enabled created at.
+
+
+schemas: 
+
+{
+    users: {
+        name: String,
+        email: String,
+        password: String,
+        role: String, [enum: user, expert, admin]
+        age: integer,
+        gender: String,
+        height: float,
+        weight: float,
+        goal: String, [enum: muscle gain, fat loss, strength]
+        targetWeight: float,
+        is_subscribed: boolean,
+        is_approved: boolean,
+        image_url: String
+    },
+    recommenders: {
+        mobile_number: String,
+        upi_id: String,
+        referral_code: String, {unique}
+        is_approved: boolean,
+        coins: integer,
+        email: String
+    }
+    exercises: {
+        name: String,
+        category: String, [enum: chest, back, biceps, triceps, abs, shoulders, legs, forearms, traps, glutes]
+        image_url: String
+    },
+    wourkoutDays: {
+        user_id: users.id,
+        name: String, 
+        weekday: String, [enum: monday, tuesday, wednesday, thursday, friday, saturday]
+    },
+    workoutExercises: {
+        user_id: users.id,
+        wourkoutDay_id: wourkoutDays.id,
+        workout_date: Date,
+        exercise_id: exercises.id,
+        target_set: integer,
+        target_reps: integer,
+        target_weight: float,
+        actual_sets: integer,
+        actual_reps: integer,
+        actual_weight: float,
+    },
+   NutritionTargets: {
+    user_id: users.id,
+    target_calories : float,
+    protein: float,
+    carbs: float,
+    fats: float,
+   },
+   NutritionDailyLogs: {
+    user_id: users.id,
+    log_date: Date,
+    actual_calories: float,
+    actual_protein: float,
+    actual_carbs: float,
+    actual_fats: float
+   },
+   conversations: {
+    status: String, [enum: "requested" , "approved"]
+    user_id: users.id,
+    expert_id: expert.id,
+   },
+   messages: {
+    conversation_id : conversations.id,
+    sender: users.id,
+    message: String,
+    sentAt: timestamp,
+   },
+   subscription: {
+    user_id: users.id,
+    plan: String,
+    amount: float,
+    referal_coupon: String,
+    transaction_reference_number: String,
+    start_date: Date,
+    end_date: Date,
+    is_active: boolean,
+   }
+}
