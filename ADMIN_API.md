@@ -13,9 +13,12 @@ Send `Authorization: Bearer <token>` on every request below. Missing or invalid 
 | Request | Successful response |
 | --- | --- |
 | `GET /admin/get-users` | All accounts across roles, excluding passwords and version keys |
+| `PATCH /admin/approve-expert/:id` | Sets is_approved for an expert and returns their account without the password |
+| `GET /admin/get-exercises` | Exercises, newest first |
+| `POST /admin/create-exercise` | Send name, category from the Exercise enum and image_url from Cloudinary (dspzxvbki). Returns the exercise with HTTP 201. |
 | `GET /admin/get-subscriptions` | All subscription records |
 | `GET /admin/get-recommenders` | All recommender records |
-| `PATCH /admin/approve-subscription/:id` | Active subscription. The linked user's `is_subscribed` becomes true in the same transaction. The account receives `profile:updated` after commit. |
+| `PATCH /admin/approve-subscription/:id` | Active subscription. The linked user's `is_subscribed` becomes true in the same transaction. On activation the recommender whose referral_code matches the non-empty referal_coupon earns 19 coins in the same transaction. Repeating approval while active does not award more coins. The account receives `profile:updated` after commit. |
 | `PATCH /admin/pay-recommender/:id` | Recommender with zero coins. Dues stay unchanged. This endpoint does not transfer money. |
 | `PATCH /admin/approve-recommender/:id` | Approved recommender with a referral code and Resend acceptance timestamp |
 

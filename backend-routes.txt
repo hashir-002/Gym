@@ -53,3 +53,6 @@ PATCH   /admin/approve-subscription/:id     id=subscription ID
 GET     /admin/get-recommenders             -
 PATCH   /admin/pay-recommender/:id          id=recommender ID
 PATCH   /admin/approve-recommender/:id      id=recommender ID
+PATCH   /admin/approve-expert/:id           id=expert ID
+GET     /admin/get-exercises                -
+POST    /admin/create-exercise              name, category, image_url

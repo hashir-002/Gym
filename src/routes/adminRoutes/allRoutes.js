@@ -2,7 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import authenticate from '../../middleware/authenticate.js';
 import {
-  getUsers, getSubscriptions, approveSubscription,
+  getUsers, approveExpert, getExercises, createExercise, getSubscriptions, approveSubscription,
   getRecommenders, payRecommender, approveRecommender,
 } from '../../controllers/adminControllers/allController.js';
 
@@ -17,6 +17,9 @@ router.param('id', (req, res, next, id) => {
 });
 
 router.get('/get-users', getUsers);
+router.patch('/approve-expert/:id', approveExpert);
+router.get('/get-exercises', getExercises);
+router.post('/create-exercise', createExercise);
 router.get('/get-subscriptions', getSubscriptions);
 router.patch('/approve-subscription/:id', approveSubscription);
 router.get('/get-recommenders', getRecommenders);

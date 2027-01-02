@@ -1,10 +1,36 @@
 import mongoose from 'mongoose';
+import Exercise from '../../models/Exercise.js';
 import User from '../../models/User.js';
 import Subscription from '../../models/Subscription.js';
 import Recommender from '../../models/Recommender.js';
 
 export async function getUsers(req, res) {
   res.json(await User.find().select('-password -__v'));
+}
+
+export async function approveExpert(req, res) {
+  const expert = await User.findOneAndUpdate(
+    { _id: req.params.id, role: 'expert' },
+    { $set: { is_approved: true } },
+    { returnDocument: 'after', projection: { password: 0, __v: 0 } },
+  );
+  if (!expert) return res.status(404).json({ message: 'Expert not found.' });
+  res.json(expert);
+}
+
+export async function getExercises(req, res) {
+  res.json(await Exercise.find().sort({ createdAt: -1 }).lean());
+}
+
+export async function createExercise(req, res) {
+  const { name, category, image_url } = req.body || {};
+  if (typeof name !== 'string' || !name.trim() ||
+      !Exercise.schema.path('category').enumValues.includes(category) ||
+      typeof image_url !== 'string' || !image_url.startsWith('https://res.cloudinary.com/dspzxvbki/image/upload/')) {
+    return res.status(400).json({ message: 'Provide an exercise name, category and uploaded image.' });
+  }
+  const exercise = await Exercise.create({ name: name.trim(), category, image_url });
+  res.status(201).json(exercise);
 }
 
 export async function getSubscriptions(req, res) {
@@ -22,7 +48,15 @@ export async function approveSubscription(req, res) {
     const user = await User.findByIdAndUpdate(subscription.user_id,
       { $set: { is_subscribed: true } },
       { session, returnDocument: 'after', projection: { password: 0, __v: 0 } });
-    if (user) {
+    if (user && !subscription.is_active) {
+      const code = subscription.referal_coupon?.trim();
+      if (code) {
+        await Recommender.updateOne(
+          { referral_code: code },
+          { $inc: { coins: 19 } },
+          { session },
+        );
+      }
       subscription.is_active = true;
       await subscription.save({ session });
     }
