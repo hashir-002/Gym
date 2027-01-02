@@ -14,6 +14,7 @@ router.patch('/update-nutritional-target/:id', authenticate, updateNutritionalTa
 router.delete('/delete-nutritional-target/:id', authenticate, deleteNutritionalTarget);
 
 router.get('/get-nutrition-daily-logs', authenticate, getNutritionDailyLogs);
+router.post('/add-meal', authenticate, addMeal);
 router.post('/create-nutritional-log', authenticate, createNutritionalLog);
 router.patch('/update-nutrition-log/:id', authenticate, updateNutritionLog);
 router.delete('/delete-nutrition-log/:id', authenticate, deleteNutritionLog);

@@ -17,6 +17,7 @@ GET     /user/get-workout-days              -
 PATCH   /user/update-workout-day/:id        id=workout day ID | Any of name, weekday
 DELETE  /user/delete-workout-day/:id        id=workout day ID
 
+GET     /user/get-exercises                 -
 GET     /user/get-workout-exercises         -
 POST    /user/create-workout-exercise       wourkoutDay_id, workout_date, exercise_id, target_set, target_reps, target_weight
 PATCH   /user/update-exercise/:id           id=workout exercise ID | Any of wourkoutDay_id, workout_date, exercise_id, target_set, target_reps, target_weight, actual_sets, actual_reps, actual_weight
@@ -28,6 +29,7 @@ PATCH   /user/update-nutritional-target/:id id=nutrition target ID | Any of targ
 DELETE  /user/delete-nutritional-target/:id id=nutrition target ID
 
 GET     /user/get-nutrition-daily-logs      -
+POST    /user/add-meal                      log_date (YYYY-MM-DD), actual_calories, actual_protein, actual_carbs, actual_fats (increments)
 POST    /user/create-nutritional-log        log_date, actual_calories, actual_protein, actual_carbs, actual_fats
 PATCH   /user/update-nutrition-log/:id      id=log ID | Any of log_date, actual_calories, actual_protein, actual_carbs, actual_fats
 DELETE  /user/delete-nutrition-log/:id      id=log ID

@@ -38,6 +38,11 @@ export async function getWorkoutDays(req, res) {
   return res.json(days);
 }
 
+export async function getExercises(req, res) {
+  const exercises = await Exercise.find().select('name category image_url').sort({ name: 1 }).lean();
+  return res.json(exercises);
+}
+
 export async function getWorkoutExercises(req, res) {
   const exercises = await WorkoutExercise.find({ user_id: req.user._id })
     .populate('user_id', '-password -__v')
