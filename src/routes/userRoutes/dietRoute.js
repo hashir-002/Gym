@@ -2,7 +2,7 @@ import { Router } from 'express';
 import authenticate from '../../middleware/authenticate.js';
 import {
   getNutritionalTargets, setNutritionalTargets, updateNutritionalTarget, deleteNutritionalTarget,
-  getNutritionDailyLogs, createNutritionalLog, updateNutritionLog, deleteNutritionLog,
+  getNutritionDailyLogs, createNutritionalLog, addMeal, updateNutritionLog, deleteNutritionLog,
   dietError,
 } from '../../controllers/userControllers/dietController.js';
 
