@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { notifyUser } from '../../realtime/events.js';
 import WorkoutDay from '../../models/WorkoutDay.js';
-import WorkoutExercise from '../../models/WorkoutExercise.js';
+import WorkoutExercise, { expandSets } from '../../models/WorkoutExercise.js';
 import Exercise from '../../models/Exercise.js';
 
 export async function createWorkoutDay(req, res) {
@@ -53,6 +53,21 @@ export async function getWorkoutExercises(req, res) {
 
 const targetFields = ['wourkoutDay_id', 'workout_date', 'exercise_id', 'target_set', 'target_reps', 'target_weight'];
 
+function setFields(body, existing) {
+  const values = { ...body };
+  for (const key of ['target_set', 'target_reps', 'actual_sets']) {
+    if (values[key] !== undefined && !(key === 'actual_sets' && values[key] === null) &&
+        !Number.isSafeInteger(values[key])) return null;
+  }
+  expandSets(values, existing);
+  for (const key of ['target_weight', 'actual_reps', 'actual_weight']) {
+    const list = values[key];
+    if (list === undefined || (key !== 'target_weight' && list === null)) continue;
+    if (!Array.isArray(list) || list.some(v => !Number.isFinite(v) || v < 0)) return null;
+  }
+  return values;
+}
+
 async function checkReferences(body, user_id) {
   const { wourkoutDay_id, exercise_id } = body;
   if (wourkoutDay_id !== undefined && (!mongoose.isObjectIdOrHexString(wourkoutDay_id) ||
@@ -70,11 +85,13 @@ export async function createWorkoutExercise(req, res) {
   if (targetFields.some(field => body[field] == null || body[field] === '')) {
     return res.status(400).json({ message: 'Provide workout day, date, exercise and all targets.' });
   }
+  const values = setFields(body);
+  if (!values) return res.status(400).json({ message: 'Use whole sets and reps, and a numeric weight for each set.' });
   const error = await checkReferences(body, req.user._id);
   if (error) return res.status(404).json({ message: error });
 
   const workout = new WorkoutExercise({ user_id: req.user._id });
-  for (const field of targetFields) workout[field] = body[field];
+  for (const field of targetFields) workout[field] = values[field];
   await workout.save();
   notifyUser(req, 'workout-exercise:created', workout);
   return res.status(201).json(workout);
@@ -92,7 +109,9 @@ export async function updateExercise(req, res) {
   const error = await checkReferences(req.body, req.user._id);
   if (error) return res.status(404).json({ message: error });
 
-  workout.set(req.body);
+  const values = setFields(req.body, workout);
+  if (!values) return res.status(400).json({ message: 'Use whole sets and reps, and numeric values for each set.' });
+  workout.set(values);
   await workout.save();
   notifyUser(req, 'workout-exercise:updated', workout);
   return res.json(workout);

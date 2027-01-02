@@ -21,6 +21,11 @@ GET     /user/get-exercises                 -
 GET     /user/get-workout-exercises         -
 POST    /user/create-workout-exercise       wourkoutDay_id, workout_date, exercise_id, target_set, target_reps, target_weight
 PATCH   /user/update-exercise/:id           id=workout exercise ID | Any of wourkoutDay_id, workout_date, exercise_id, target_set, target_reps, target_weight, actual_sets, actual_reps, actual_weight
+        Set order starts at index 0 for Set 1. Plan 1-100 sets and use one positive integer target_reps for every set.
+        Example plan fields   {"target_set":3,"target_reps":8,"target_weight":[12.5,15,15]}
+        Example results PATCH {"actual_sets":3,"actual_reps":[8,8,6],"actual_weight":[10,12,15]}
+        Each array must match its count. Weights are non-negative kg, reps are whole. Legacy single values repeat across all sets.
+        Unlogged results are null. For a skipped exercise send actual_sets 0 and both result arrays empty.
 DELETE  /user/delete-exercise/:id           id=workout exercise ID
 
 GET     /user/get-nutritional-targets       -

@@ -49,11 +49,11 @@ schemas:
         workout_date: Date,
         exercise_id: exercises.id,
         target_set: integer,
-        target_reps: integer,
-        target_weight: float,
-        actual_sets: integer,
-        actual_reps: integer,
-        actual_weight: float,
+        target_reps: integer, // same target for each set
+        target_weight: float[], // kg, length = target_set
+        actual_sets: integer | null,
+        actual_reps: integer[] | null, // length = actual_sets
+        actual_weight: float[] | null, // kg, length = actual_sets
     },
    NutritionTargets: {
     user_id: users.id,
