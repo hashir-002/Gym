@@ -25,6 +25,7 @@ test('private updates and two-way counseling over HTTP and Socket.IO', { timeout
     return { insertedId: doc._id };
   });
   t.mock.method(Conversation.collection, 'findOne', async q => {
+    if (!conversation) return null;
     const allowed = (q.$or || [q]).some(p =>
       user._id.equals(p.user_id) || expert._id.equals(p.expert_id));
     return allowed && conversation._id.equals(q._id) ? conversation : null;

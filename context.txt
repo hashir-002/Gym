@@ -74,10 +74,14 @@ schemas:
     status: String, [enum: "requested" , "approved"]
     user_id: users.id,
     expert_id: expert.id,
+    pair_key: string, // sparse unique key for new member and expert pairs
+    user_read_through: string, // incoming sentAt ISO + "/" + message ID
+    expert_read_through: string,
    },
    messages: {
     conversation_id : conversations.id,
     sender: users.id,
+    client_id: string, // optional retry ID, unique per thread and sender
     message: String,
     sentAt: timestamp,
    },

@@ -17,7 +17,7 @@ Use your app's own refresh and upsert functions. Fetch initial data and missed c
 
 ## Sending messages
 
-Send once using either the existing POST endpoint or the socket. Both paths save the message and deliver `message:new` to both participants, including the sender. The server sets the sender and time. Requests and approvals still use HTTP.
+Send once using either the existing POST endpoint or the socket. Both paths save the message and deliver `message:new` to both participants, including the sender. The server sets the sender and time. A member can send the first message with `{ expert_id, message, client_id }` via `message:send`. This returns `{ conversation, message }` and reuses an existing thread. Send later messages with `conversation_id`. Reuse the same client_id for a retry of the same message. Approvals use HTTP and broadcast a socket event.
 
 ```js
 const result = await socket.timeout(5000).emitWithAck('message:send', {
@@ -29,6 +29,10 @@ else upsertMessage(result.message);
 ```
 
 If the acknowledgement times out, reload the conversation before retrying to avoid duplicates. Without an acknowledgement callback, listen for `message:error` with payload `{ error }`.
+
+## Unread messages
+
+Each inbox row includes the other account in peer, the latest message in last_message, and two ordered strings. Show unread when last_incoming > read_through. Send conversation:read with { conversation_id, message_id } and an acknowledgement callback only for the latest visible incoming message. The server broadcasts the saved { conversation_id, read_through } to that reader's devices. Keep the newer position when merging responses.
 
 ## Server events
 

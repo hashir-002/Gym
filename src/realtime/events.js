@@ -20,6 +20,9 @@ export async function saveMessage(io, conversation, sender, message, clientId, b
     if (error.code !== 11000 || !identity.client_id) throw error;
     const previous = await Message.findOne(identity);
     if (!previous) throw error;
+    // A concurrent retry may have saved the first message before the caller
+    // that created the conversation. Only the creator announces the request.
+    beforeEmit?.();
     return previous;
   }
   beforeEmit?.();

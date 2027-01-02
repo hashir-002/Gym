@@ -68,6 +68,7 @@ export async function requestChat(io, userId, expertId, text, clientId) {
   let record;
   try {
     record = await saveMessage(io, conversation, userId, text, clientId, () => {
+      if (!created) return;
       io?.to('user:' + userId).emit('conversation:requested', { ...summary, peer: expert });
       io?.to('user:' + expert._id).emit('conversation:requested', { ...summary, peer: member });
     });

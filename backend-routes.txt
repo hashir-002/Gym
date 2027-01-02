@@ -39,15 +39,15 @@ POST    /user/create-nutritional-log        log_date, actual_calories, actual_pr
 PATCH   /user/update-nutrition-log/:id      id=log ID | Any of log_date, actual_calories, actual_protein, actual_carbs, actual_fats
 DELETE  /user/delete-nutrition-log/:id      id=log ID
 
-POST    /user/request-conversation          expert_id, message
-GET     /user/get-experts                   -
-GET     /user/get-conversations             -
+GET     /user/get-experts                   Expert accounts for the member directory
+POST    /user/request-conversation          expert_id, message, optional client_id (reuses existing chat)
+GET     /user/get-conversations             Includes peer, last_message, last_incoming, read_through
 GET     /user/get-messages/:id              id=conversation ID
 POST    /user/send-message/:id              id=conversation ID | message
 
 EXPERT | Authorization: Bearer <expert token>
 
-GET     /expert/get-conversations           -
+GET     /expert/get-conversations             Includes peer, last_message, last_incoming, read_through
 PATCH   /expert/approve-requests/:id        id=conversation ID
 GET     /expert/get-messages/:id            id=conversation ID
 POST    /expert/send-message/:id            id=conversation ID | message
