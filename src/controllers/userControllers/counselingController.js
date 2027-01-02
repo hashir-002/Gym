@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import Conversation from '../../models/Conversation.js';
 import Message from '../../models/Message.js';
-import { notifyConversation, saveMessage } from '../../realtime/events.js';
+import { inbox, requestChat } from '../../realtime/chat.js';
+import { saveMessage } from '../../realtime/events.js';
 import User from '../../models/User.js';
 
 export async function getExperts(req, res) {
@@ -10,31 +11,10 @@ export async function getExperts(req, res) {
 }
 
 export async function requestConversation(req, res) {
-  const { expert_id, message } = req.body || {};
-  if (!mongoose.isObjectIdOrHexString(expert_id) || typeof message !== 'string' || !message.trim()) {
-    return res.status(400).json({ message: 'Provide a valid expert ID and message.' });
-  }
-  if (!await User.exists({ _id: expert_id, role: 'expert' })) {
-    return res.status(404).json({ message: 'Expert not found.' });
-  }
-
-  const conversation = await Conversation.create({ user_id: req.user._id, expert_id });
-  let firstMessage;
-  try {
-    firstMessage = await Message.create({
-      conversation_id: conversation._id,
-      sender: req.user._id,
-      message: message.trim(),
-      sentAt: new Date(),
-    });
-  } catch (error) {
-    await conversation.deleteOne();
-    throw error;
-  }
-  const io = req.app.get('io');
-  notifyConversation(io, conversation, 'conversation:requested', conversation);
-  notifyConversation(io, conversation, 'message:new', firstMessage);
-  return res.status(201).json({ conversation, message: firstMessage });
+  const {expert_id, message, client_id} = req.body || {};
+  const result = await requestChat(req.app.get('io'), req.user._id, expert_id, message, client_id);
+  if (result.error) return res.status(result.status).json({ message: result.error });
+  return res.status(201).json(result);
 }
 
 async function findConversation(req) {
@@ -64,6 +44,5 @@ export async function getMessages(req, res) {
 }
 
 export async function getConversations(req, res) {
-  const conversations = await Conversation.find({ user_id: req.user._id }).sort({ createdAt: -1 });
-  return res.json(conversations);
+  return res.json(await inbox(req.user._id, false));
 }

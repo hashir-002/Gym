@@ -1,11 +1,11 @@
+import { inbox } from '../../realtime/chat.js';
 import mongoose from 'mongoose';
 import Conversation from '../../models/Conversation.js';
 import Message from '../../models/Message.js';
 import { notifyConversation, saveMessage } from '../../realtime/events.js';
 
 export async function getConversations(req, res) {
-  const conversations = await Conversation.find({ expert_id: req.user._id }).sort({ createdAt: -1 });
-  return res.json(conversations);
+  return res.json(await inbox(req.user._id, true));
 }
 
 export async function approveRequest(req, res) {
@@ -15,7 +15,7 @@ export async function approveRequest(req, res) {
   const conversation = await Conversation.findOneAndUpdate(
     { _id: req.params.id, expert_id: req.user._id },
     { $set: { status: 'approved' } },
-    { returnDocument: 'after' }
+    { returnDocument: 'after', projection: { _id: 1, expert_id: 1, user_id: 1, status: 1, createdAt: 1 } }
   );
   if (!conversation) return res.status(404).json({ message: 'Conversation not found.' });
   notifyConversation(req.app.get('io'), conversation, 'conversation:approved', conversation);

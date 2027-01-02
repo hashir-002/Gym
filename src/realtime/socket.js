@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Conversation from '../models/Conversation.js';
+import { readChat, requestChat } from './chat.js';
 import { saveMessage } from './events.js';
 
 function allowedOrigins() {
@@ -52,7 +53,14 @@ export function createSocketServer(httpServer) {
       const reply = typeof ack === 'function' ? ack : result => {
         if (result.error) socket.emit('message:error', result);
       };
-      const { conversation_id, message } = data || {};
+      const { conversation_id, message, expert_id, client_id } = data || {};
+      if (!conversation_id && role === 'user') {
+        try {
+          return reply(await requestChat(io, userId, expert_id, message, client_id));
+        } catch {
+          return reply({ error: 'Unable to start conversation.' });
+        }
+      }
       if (!mongoose.isObjectIdOrHexString(conversation_id) || typeof message !== 'string' || !message.trim()) {
         return reply({ error: 'Provide a conversation ID and message.' });
       }
@@ -61,10 +69,19 @@ export function createSocketServer(httpServer) {
         if (role === 'expert') participants.push({ expert_id: userId });
         const conversation = await Conversation.findOne({ _id: conversation_id, $or: participants });
         if (!conversation) return reply({ error: 'Conversation not found.' });
-        const record = await saveMessage(io, conversation, userId, message);
+        const record = await saveMessage(io, conversation, userId, message, client_id);
         reply({ message: record });
       } catch {
         reply({ error: 'Unable to send message.' });
+      }
+    });
+
+    socket.on('conversation:read', async (data, ack) => {
+      if (typeof ack !== 'function') return;
+      try {
+        ack(await readChat(io, userId, role, data));
+      } catch {
+        ack({ error: 'Unable to mark conversation read.' });
       }
     });
 
